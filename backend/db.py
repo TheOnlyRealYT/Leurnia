@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+
 import pyodbc
 
 from config import DB_DRIVER, DB_NAME, DB_PASSWORD, DB_SERVER, DB_USER
@@ -54,5 +56,19 @@ def insert_returning_id(sql, *params):
             *params,
         )
         return cursor.fetchone()[0]
+    finally:
+        conn.close()
+
+
+@contextmanager
+def transaction():
+    """Yield a connection with autocommit=False; commit on success or rollback on error."""
+    conn = connect(autocommit=False)
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         conn.close()

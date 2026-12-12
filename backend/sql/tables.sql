@@ -206,3 +206,71 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_character_npc_npc' AN
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_quest_loot_loot' AND object_id = OBJECT_ID(N'dbo.quest_loot'))
     CREATE INDEX IX_quest_loot_loot ON dbo.quest_loot(loot_id);
 GO
+
+-- FRIENDSHIP (recursive many-to-many on app_user) -------------------
+-- No ON DELETE CASCADE here: SQL Server refuses two cascading keys to the same
+-- parent ("multiple cascade paths"). sp_delete_user removes friendships instead.
+IF OBJECT_ID(N'dbo.friendship', N'U') IS NULL
+CREATE TABLE dbo.friendship (
+    user_id   INT NOT NULL REFERENCES dbo.app_user(user_id),  -- sent the request
+    friend_id INT NOT NULL REFERENCES dbo.app_user(user_id),  -- received it
+    status    VARCHAR(10) NOT NULL DEFAULT 'pending'
+              CHECK (status IN ('pending', 'accepted', 'blocked')),
+    -- the same two users can be linked only once, in either direction
+    pair_low  AS (CASE WHEN user_id < friend_id THEN user_id ELSE friend_id END) PERSISTED,
+    pair_high AS (CASE WHEN user_id < friend_id THEN friend_id ELSE user_id END) PERSISTED,
+    PRIMARY KEY (user_id, friend_id),
+    UNIQUE (pair_low, pair_high),
+    CHECK (user_id <> friend_id)
+);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_friendship_friend' AND object_id = OBJECT_ID(N'dbo.friendship'))
+    CREATE INDEX IX_friendship_friend ON dbo.friendship(friend_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_character_world_level' AND object_id = OBJECT_ID(N'dbo.game_character'))
+    CREATE INDEX idx_character_world_level ON dbo.game_character(world_id, level);
+GO
+
+-- TRIGGER: a character's level must meet its loot's level_req --------
+CREATE OR ALTER TRIGGER dbo.trg_character_loot_level
+ON dbo.character_loot
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN dbo.game_character c ON c.character_id = i.character_id
+        JOIN dbo.loot l           ON l.loot_id      = i.loot_id
+        WHERE c.level < l.level_req
+    )
+    BEGIN
+        ROLLBACK TRANSACTION;
+        THROW 50002, 'Character level is below the requirement of the loot item.', 1;
+    END
+END;
+GO
+
+-- TRIGGER: a character's level must meet its quest's level_req -------
+CREATE OR ALTER TRIGGER dbo.trg_character_quest_level
+ON dbo.character_quest
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM inserted i
+        JOIN dbo.game_character c ON c.character_id = i.character_id
+        JOIN dbo.quest q          ON q.quest_id     = i.quest_id
+        WHERE c.level < q.level_req
+    )
+    BEGIN
+        ROLLBACK TRANSACTION;
+        THROW 50003, 'Character level is below the requirement of the quest.', 1;
+    END
+END;
+GO

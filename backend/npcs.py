@@ -1,10 +1,16 @@
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
 
-from db import query, where
+from db import execute, insert_returning_id, query, where
 
 router = APIRouter(prefix="/npcs", tags=["npcs"])
+
+
+class NpcIn(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+    location: str = Field(min_length=1, max_length=80)
 
 
 @router.get("")
@@ -61,3 +67,39 @@ def get_npc(npc_id: int):
         npc_id,
     )
     return {**npcs[0], "quests": quests, "closest_characters": closest}
+
+
+@router.post("", status_code=201)
+def create_npc(body: NpcIn):
+    new_id = insert_returning_id(
+        "INSERT INTO dbo.npc (name, location) VALUES (?, ?)",
+        body.name,
+        body.location,
+    )
+    return query(
+        "SELECT npc_id, name, location FROM dbo.npc WHERE npc_id = ?",
+        new_id,
+    )[0]
+
+
+@router.put("/{npc_id}")
+def update_npc(npc_id: int, body: NpcIn):
+    changed = execute(
+        "UPDATE dbo.npc SET name = ?, location = ? WHERE npc_id = ?",
+        body.name,
+        body.location,
+        npc_id,
+    )
+    if changed == 0:
+        raise HTTPException(404, "NPC not found")
+    return query(
+        "SELECT npc_id, name, location FROM dbo.npc WHERE npc_id = ?",
+        npc_id,
+    )[0]
+
+
+@router.delete("/{npc_id}", status_code=204)
+def delete_npc(npc_id: int):
+    deleted = execute("DELETE FROM dbo.npc WHERE npc_id = ?", npc_id)
+    if deleted == 0:
+        raise HTTPException(404, "NPC not found")

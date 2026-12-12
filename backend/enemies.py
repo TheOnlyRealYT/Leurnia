@@ -1,10 +1,19 @@
 from typing import Optional
 
+import pyodbc
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
 
-from db import query, where
+from db import execute, insert_returning_id, query, where
 
 router = APIRouter(prefix="/enemies", tags=["enemies"])
+
+
+class EnemyIn(BaseModel):
+    world_id: int
+    name: str = Field(min_length=1, max_length=50)
+    type: str = Field(min_length=1, max_length=30)
+    level: int = Field(ge=1)
 
 
 @router.get("")
@@ -60,3 +69,47 @@ def get_enemy(enemy_id: int):
     if not rows:
         raise HTTPException(404, "Enemy not found")
     return rows[0]
+
+
+@router.post("", status_code=201)
+def create_enemy(body: EnemyIn):
+    try:
+        new_id = insert_returning_id(
+            "INSERT INTO dbo.enemy (world_id, name, type, level) VALUES (?, ?, ?, ?)",
+            body.world_id,
+            body.name,
+            body.type,
+            body.level,
+        )
+    except pyodbc.IntegrityError:
+        raise HTTPException(400, "Invalid world_id")
+    return get_enemy(new_id)
+
+
+@router.put("/{enemy_id}")
+def update_enemy(enemy_id: int, body: EnemyIn):
+    try:
+        changed = execute(
+            """
+            UPDATE dbo.enemy
+            SET world_id = ?, name = ?, type = ?, level = ?
+            WHERE enemy_id = ?
+            """,
+            body.world_id,
+            body.name,
+            body.type,
+            body.level,
+            enemy_id,
+        )
+    except pyodbc.IntegrityError:
+        raise HTTPException(400, "Invalid world_id")
+    if changed == 0:
+        raise HTTPException(404, "Enemy not found")
+    return get_enemy(enemy_id)
+
+
+@router.delete("/{enemy_id}", status_code=204)
+def delete_enemy(enemy_id: int):
+    deleted = execute("DELETE FROM dbo.enemy WHERE enemy_id = ?", enemy_id)
+    if deleted == 0:
+        raise HTTPException(404, "Enemy not found")

@@ -1,6 +1,6 @@
 "use strict";
 
-const API_BASE = "http://localhost:8000/api";
+const API_BASE = "http://localhost:8000/";
 
 // ---------- PAINTERLY OSRS-INSPIRED SVG ART ----------
 function avatarSVG(race, gender, seedName = "?") {
