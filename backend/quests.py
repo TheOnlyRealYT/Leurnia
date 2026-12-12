@@ -45,10 +45,10 @@ def list_quests(
         clauses.append("qu.title LIKE ?")
         params.append(f"%{q}%")
 
-    return query(
+    rows = query(
         """
         SELECT qu.quest_id, qu.title, qu.exp, qu.level_req,
-               qu.npc_id, n.name AS giver
+               qu.npc_id, n.name AS npc_name
         FROM dbo.quest qu
         JOIN dbo.npc n ON n.npc_id = qu.npc_id
         """
@@ -58,6 +58,24 @@ def list_quests(
         offset,
         limit,
     )
+    if not rows:
+        return []
+    quest_ids = [r["quest_id"] for r in rows]
+    placeholders = ", ".join("?" for _ in quest_ids)
+    reward_rows = query(
+        f"""
+        SELECT ql.quest_id, l.name
+        FROM dbo.quest_loot ql
+        JOIN dbo.loot l ON l.loot_id = ql.loot_id
+        WHERE ql.quest_id IN ({placeholders})
+        ORDER BY l.name
+        """,
+        *quest_ids,
+    )
+    rewards_by_quest: dict[int, list[str]] = {}
+    for rr in reward_rows:
+        rewards_by_quest.setdefault(rr["quest_id"], []).append(rr["name"])
+    return [{**r, "rewards": rewards_by_quest.get(r["quest_id"], [])} for r in rows]
 
 
 @router.get("/{quest_id}")
@@ -65,7 +83,7 @@ def get_quest(quest_id: int):
     quests = query(
         """
         SELECT qu.quest_id, qu.title, qu.exp, qu.level_req,
-               qu.npc_id, n.name AS giver, n.location AS giver_location
+               qu.npc_id, n.name AS npc_name, n.location AS npc_location
         FROM dbo.quest qu
         JOIN dbo.npc n ON n.npc_id = qu.npc_id
         WHERE qu.quest_id = ?
@@ -85,17 +103,18 @@ def get_quest(quest_id: int):
         """,
         quest_id,
     )
-    completed_by = query(
+    participants = query(
         """
-        SELECT c.character_id, c.name, c.level, cq.completed_at
+        SELECT c.character_id, c.name AS character_name, c.level,
+               cq.started_at, cq.completed_at
         FROM dbo.character_quest cq
         JOIN dbo.game_character c ON c.character_id = cq.character_id
-        WHERE cq.quest_id = ? AND cq.completed_at IS NOT NULL
-        ORDER BY cq.completed_at DESC
+        WHERE cq.quest_id = ?
+        ORDER BY cq.started_at DESC
         """,
         quest_id,
     )
-    return {**quests[0], "rewards": rewards, "completed_by": completed_by}
+    return {"quest": quests[0], "rewards": rewards, "participants": participants}
 
 
 @router.post("", status_code=201)

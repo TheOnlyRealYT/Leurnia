@@ -19,8 +19,11 @@ class LootIn(BaseModel):
 @router.get("")
 def list_loot(
     loot_type: Optional[str] = Query(None, alias="type"),
-    max_level_req: Optional[int] = Query(
+    max_level: Optional[int] = Query(
         None, description="Items a character of this level can own"
+    ),
+    max_level_req: Optional[int] = Query(
+        None, description="Alias for max_level"
     ),
     min_damage: Optional[int] = None,
     q: Optional[str] = Query(None, description="Name search"),
@@ -31,9 +34,10 @@ def list_loot(
     if loot_type:
         clauses.append("l.type = ?")
         params.append(loot_type)
-    if max_level_req is not None:
+    effective_max = max_level if max_level is not None else max_level_req
+    if effective_max is not None:
         clauses.append("l.level_req <= ?")
-        params.append(max_level_req)
+        params.append(effective_max)
     if min_damage is not None:
         clauses.append("l.damage >= ?")
         params.append(min_damage)
@@ -41,11 +45,9 @@ def list_loot(
         clauses.append("l.name LIKE ?")
         params.append(f"%{q}%")
 
-    return query(
+    rows = query(
         """
-        SELECT l.loot_id, l.name, l.type, l.level_req, l.damage, l.buff,
-               (SELECT COUNT(*) FROM dbo.character_loot cl
-                WHERE cl.loot_id = l.loot_id) AS owners
+        SELECT l.loot_id, l.name, l.type, l.level_req, l.damage, l.buff
         FROM dbo.loot l
         """
         + where(clauses)
@@ -54,6 +56,24 @@ def list_loot(
         offset,
         limit,
     )
+    if not rows:
+        return []
+    loot_ids = [r["loot_id"] for r in rows]
+    placeholders = ", ".join("?" for _ in loot_ids)
+    owner_rows = query(
+        f"""
+        SELECT cl.loot_id, c.name
+        FROM dbo.character_loot cl
+        JOIN dbo.game_character c ON c.character_id = cl.character_id
+        WHERE cl.loot_id IN ({placeholders})
+        ORDER BY c.name
+        """,
+        *loot_ids,
+    )
+    owners_by_loot: dict[int, list[str]] = {}
+    for orow in owner_rows:
+        owners_by_loot.setdefault(orow["loot_id"], []).append(orow["name"])
+    return [{**r, "owners": owners_by_loot.get(r["loot_id"], [])} for r in rows]
 
 
 @router.get("/{loot_id}")

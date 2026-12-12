@@ -95,7 +95,8 @@ def list_characters(
     world_id: Optional[int] = None,
     race: Optional[str] = None,
     min_level: Optional[int] = None,
-    q: Optional[str] = Query(None, description="Name search"),
+    search: Optional[str] = Query(None, description="Name search"),
+    q: Optional[str] = Query(None, description="Name search alias"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ):
@@ -109,12 +110,14 @@ def list_characters(
     if min_level is not None:
         where.append("c.level >= ?")
         params.append(min_level)
-    if q:
+    name_query = search or q
+    if name_query:
         where.append("c.name LIKE ?")
-        params.append(f"%{q}%")
+        params.append(f"%{name_query}%")
 
     sql = """
         SELECT c.character_id, c.name, c.race, c.gender, c.level, c.image_url,
+               c.user_id, c.world_id,
                w.name AS world, u.username AS owner
         FROM dbo.game_character c
         JOIN dbo.app_user u ON u.user_id  = c.user_id
@@ -126,12 +129,42 @@ def list_characters(
     return query(sql, *params, offset, limit)
 
 
-@router.get("/{character_id}")
-def get_character(character_id: int):
-    rows = query(DETAIL_SQL + " WHERE c.character_id = ?", character_id)
+def get_character_row(character_id: int) -> dict:
+    rows = query(
+        """
+        SELECT c.character_id, c.name, c.gender, c.race, c.appearance, c.image_url,
+               c.level, c.user_id, c.world_id,
+               u.username AS owner, w.name AS world,
+               (SELECT COUNT(*) FROM dbo.character_enemy_kill k
+                WHERE k.character_id = c.character_id) AS enemies_killed,
+               (SELECT COUNT(*) FROM dbo.character_quest q
+                WHERE q.character_id = c.character_id
+                  AND q.completed_at IS NOT NULL)      AS quests_completed,
+               (SELECT COUNT(*) FROM dbo.ability a
+                WHERE a.character_id = c.character_id) AS abilities
+        FROM dbo.game_character c
+        JOIN dbo.app_user u ON u.user_id  = c.user_id
+        JOIN dbo.world    w ON w.world_id = c.world_id
+        WHERE c.character_id = ?
+        """,
+        character_id,
+    )
     if not rows:
         raise HTTPException(404, "Character not found")
     return rows[0]
+
+
+@router.get("/{character_id}")
+def get_character(character_id: int):
+    character = get_character_row(character_id)
+    return {
+        "character": character,
+        "abilities": character_abilities(character_id),
+        "loot": character_loot(character_id),
+        "quests": character_quests(character_id),
+        "kills": character_kills(character_id),
+        "npcs": character_npcs(character_id),
+    }
 
 
 @router.post("", status_code=201)
@@ -557,13 +590,15 @@ def character_kills(character_id: int):
     _require_character(character_id)
     return query(
         """
-        SELECT e.enemy_id, e.name, e.type, e.level,
-               COUNT(*) AS kills, MAX(k.killed_at) AS last_killed_at
+        SELECT e.enemy_id, e.name AS enemy_name, e.type, e.level,
+               w.name AS world_name,
+               COUNT(*) AS kill_count, MAX(k.killed_at) AS last_killed_at
         FROM dbo.character_enemy_kill k
         JOIN dbo.enemy e ON e.enemy_id = k.enemy_id
+        JOIN dbo.world w ON w.world_id = e.world_id
         WHERE k.character_id = ?
-        GROUP BY e.enemy_id, e.name, e.type, e.level
-        ORDER BY kills DESC, e.name
+        GROUP BY e.enemy_id, e.name, e.type, e.level, w.name
+        ORDER BY kill_count DESC, e.name
         """,
         character_id,
     )
