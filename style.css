@@ -1,0 +1,451 @@
+:root {
+  --osrs-bg: #14110d;
+  --osrs-stone-dark: #28231d;
+  --osrs-stone-mid: #383028;
+  --osrs-stone-light: #4e4338;
+  --osrs-bevel-hi: #6e6050;
+  --osrs-bevel-lo: #17130f;
+  --osrs-parchment: #d8c69e;
+  --osrs-parchment-dark: #bfa87a;
+  --osrs-gold: #ffff00;
+  --osrs-orange: #ff981f;
+  --osrs-green: #00ff00;
+  --osrs-red: #ff3333;
+  --osrs-text: #f0e6d2;
+  --osrs-muted: #b0a38e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: var(--osrs-bg) repeating-linear-gradient(45deg, #17130f 0 10px, #120f0b 10px 20px);
+  color: var(--osrs-text);
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+
+.osrs-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 14px 18px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Classic OSRS Beveled Stone Panel */
+.panel, .osrs-topbar {
+  background: var(--osrs-stone-mid);
+  border: 4px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  box-shadow: 0 0 0 2px #000, inset 0 0 20px rgba(0, 0, 0, 0.7);
+  padding: 16px;
+}
+
+.osrs-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: linear-gradient(180deg, #42382e 0%, #2b241d 100%);
+  padding: 12px 20px;
+}
+
+.osrs-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.osrs-rune-badge {
+  width: 46px;
+  height: 46px;
+  background: radial-gradient(circle, #5e4f3e, #241d16);
+  border: 3px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.osrs-brand h1 {
+  font-size: 1.75rem;
+  color: var(--osrs-orange);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000, 0 0 8px rgba(255, 152, 31, 0.35);
+}
+
+.osrs-brand small {
+  color: var(--osrs-gold);
+  font-size: 0.8rem;
+  text-shadow: 1px 1px 0 #000;
+  display: block;
+}
+
+/* OSRS Stone Tabs Navigation */
+.osrs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.osrs-nav button {
+  background: linear-gradient(180deg, #4b4035 0%, #302820 100%);
+  color: var(--osrs-orange);
+  border: 3px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  padding: 7px 14px;
+  font: inherit;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+  cursor: pointer;
+}
+
+.osrs-nav button:hover {
+  filter: brightness(1.15);
+  color: var(--osrs-gold);
+}
+
+.osrs-nav button.active {
+  background: linear-gradient(180deg, #6b241b 0%, #45140e 100%);
+  border-color: #9e473b #240906 #240906 #9e473b;
+  color: var(--osrs-gold);
+}
+
+/* OSRS Buttons & Inputs */
+.btn {
+  background: linear-gradient(180deg, #4f4337 0%, #322a22 100%);
+  color: var(--osrs-text);
+  border: 3px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+  cursor: pointer;
+}
+.btn:hover { filter: brightness(1.15); color: var(--osrs-gold); }
+.btn:active { border-color: var(--osrs-bevel-lo) var(--osrs-bevel-hi) var(--osrs-bevel-hi) var(--osrs-bevel-lo); }
+
+.btn-gold {
+  background: linear-gradient(180deg, #6e5423 0%, #473514 100%);
+  color: var(--osrs-gold);
+  border-color: #a88644 #241908 #241908 #a88644;
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #7c2318 0%, #4a120b 100%);
+  color: #fff;
+  border-color: #b34234 #240704 #240704 #b34234;
+}
+
+.btn-sm { padding: 4px 10px; font-size: 0.85rem; }
+
+input, select, textarea {
+  background: #1a1612;
+  color: var(--osrs-gold);
+  border: 2px solid;
+  border-color: var(--osrs-bevel-lo) var(--osrs-bevel-hi) var(--osrs-bevel-hi) var(--osrs-bevel-lo);
+  padding: 6px 10px;
+  font: inherit;
+}
+input::placeholder { color: #7a6e5d; }
+input:focus, select:focus, textarea:focus { outline: 1px solid var(--osrs-orange); }
+
+/* Toast Banner */
+.osrs-banner {
+  background: #5c1610;
+  border: 3px solid;
+  border-color: #a83c32 #240704 #240704 #a83c32;
+  color: var(--osrs-gold);
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+}
+.osrs-banner.success {
+  background: #1b4a24;
+  border-color: #3d8c4c #0b2410 #0b2410 #3d8c4c;
+  color: var(--osrs-green);
+}
+.osrs-banner button { background: none; border: none; color: #fff; font-size: 16px; cursor: pointer; }
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid var(--osrs-bevel-lo);
+  box-shadow: 0 1px 0 var(--osrs-bevel-hi);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.section-header h2 {
+  color: var(--osrs-orange);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* Home KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.kpi-card {
+  background: var(--osrs-stone-dark);
+  border: 3px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.kpi-card span { color: var(--osrs-orange); font-size: 0.85rem; text-transform: uppercase; text-shadow: 1px 1px 0 #000; }
+.kpi-card strong { font-size: 1.75rem; color: var(--osrs-gold); text-shadow: 2px 2px 0 #000; display: block; }
+
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--osrs-stone-dark);
+  border: 2px solid var(--osrs-bevel-lo);
+  padding: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+/* Character Cards Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.char-card {
+  background: var(--osrs-stone-dark);
+  border: 3px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  padding: 12px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
+}
+.char-card:hover {
+  background: #332c24;
+  border-color: var(--osrs-orange);
+}
+
+.avatar-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 4px;
+  border: 3px solid;
+  border-color: var(--osrs-bevel-lo) var(--osrs-bevel-hi) var(--osrs-bevel-hi) var(--osrs-bevel-lo);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #14110d;
+}
+.avatar-circle.lg { width: 104px; height: 104px; }
+.avatar-circle svg { width: 100%; height: 100%; display: block; }
+
+.char-card-body { flex: 1; min-width: 0; }
+.char-card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.char-card-title h3 { color: var(--osrs-gold); font-size: 1.1rem; text-shadow: 1px 1px 0 #000; }
+.lvl-pill {
+  background: #1a1612;
+  border: 1px solid var(--osrs-orange);
+  color: var(--osrs-green);
+  font-size: 0.78rem;
+  font-weight: bold;
+  padding: 2px 8px;
+  text-shadow: 1px 1px 0 #000;
+}
+.char-meta { color: var(--osrs-muted); font-size: 0.85rem; margin-top: 3px; }
+.char-world-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--osrs-orange);
+  background: #1a1612;
+  border: 1px solid var(--osrs-bevel-lo);
+  padding: 2px 8px;
+}
+
+/* Profile Header & OSRS Inventory Tabs */
+.profile-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  background: var(--osrs-stone-dark);
+  border: 3px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.profile-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+.mini-stat {
+  background: #1a1612;
+  border: 2px solid var(--osrs-bevel-lo);
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  color: var(--osrs-orange);
+}
+.mini-stat strong { color: var(--osrs-gold); font-size: 1rem; margin-left: 4px; }
+
+.tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 2px solid var(--osrs-bevel-lo);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.tab-btn {
+  background: var(--osrs-stone-dark);
+  color: var(--osrs-orange);
+  border: 2px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  padding: 6px 14px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: #6b241b;
+  color: var(--osrs-gold);
+}
+
+/* Worlds Split Layout */
+.worlds-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.world-list-col { display: flex; flex-direction: column; gap: 10px; }
+.world-nav-card {
+  position: relative;
+  height: 86px;
+  border: 3px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  overflow: hidden;
+  cursor: pointer;
+  background: #111;
+}
+.world-nav-card.active {
+  border-color: var(--osrs-gold);
+  box-shadow: 0 0 10px rgba(255, 255, 0, 0.45);
+}
+.world-nav-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world-nav-overlay {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, rgba(16, 13, 10, 0.94) 0%, rgba(16, 13, 10, 0.5) 70%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.world-nav-overlay strong { color: var(--osrs-gold); font-size: 1.05rem; text-shadow: 1px 1px 0 #000; }
+.world-nav-overlay small { color: var(--osrs-orange); font-size: 0.82rem; text-shadow: 1px 1px 0 #000; }
+
+.world-hero {
+  position: relative;
+  height: 210px;
+  border: 3px solid;
+  border-color: var(--osrs-bevel-lo) var(--osrs-bevel-hi) var(--osrs-bevel-hi) var(--osrs-bevel-lo);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.world-hero svg { width: 100%; height: 100%; display: block; }
+.world-hero-info {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(16, 13, 10, 0.95) 0%, rgba(16, 13, 10, 0.3) 60%, transparent 100%);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.world-hero-info h2 { color: var(--osrs-gold); font-size: 1.6rem; text-shadow: 2px 2px 0 #000; }
+
+/* OSRS Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--osrs-stone-dark); border: 2px solid var(--osrs-bevel-lo); }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #1c1814; }
+th {
+  color: var(--osrs-orange);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  background: #1f1b16;
+  text-shadow: 1px 1px 0 #000;
+}
+tbody tr:nth-child(even) { background: rgba(0, 0, 0, 0.18); }
+tbody tr:hover { background: rgba(255, 152, 31, 0.12); }
+
+.badge-type {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  background: #1a1612;
+  border: 1px solid var(--osrs-bevel-hi);
+  color: var(--osrs-gold);
+}
+.badge-offensive { color: var(--osrs-red); border-color: #7c2318; }
+.badge-healing { color: var(--osrs-green); border-color: #246331; }
+.badge-passive { color: #82b1ff; border-color: #284b7a; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  display: grid;
+  place-items: center;
+  z-index: 500;
+  padding: 16px;
+}
+.modal-box {
+  background: var(--osrs-stone-mid);
+  border: 4px solid;
+  border-color: var(--osrs-bevel-hi) var(--osrs-bevel-lo) var(--osrs-bevel-lo) var(--osrs-bevel-hi);
+  box-shadow: 0 0 0 2px #000;
+  width: 460px;
+  max-width: 100%;
+  padding: 20px;
+}
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.form-group label { color: var(--osrs-orange); font-size: 0.88rem; font-weight: bold; text-shadow: 1px 1px 0 #000; }
+
+@media (max-width: 820px) {
+  .worlds-layout { grid-template-columns: 1fr; }
+}
