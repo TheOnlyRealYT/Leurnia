@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RuneScape — World & Character Ledger</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="osrs-shell">
+    <!-- Classic RuneScape Stone Header -->
+    <header class="osrs-topbar">
+      <div class="osrs-brand" onclick="navigate('home')">
+        <div class="osrs-rune-badge">⚔️</div>
+        <div>
+          <h1>RuneScape</h1>
+          <small>World &amp; Character Bestiary Ledger</small>
+        </div>
+      </div>
+
+      <nav class="osrs-nav" id="main-nav">
+        <button data-route="home" class="active">Hiscores &amp; Home</button>
+        <button data-route="characters">Adventurers</button>
+        <button data-route="worlds">World Map</button>
+        <button data-route="npcs">NPCs</button>
+        <button data-route="quests">Quest Log</button>
+        <button data-route="loot">Grand Exchange / Loot</button>
+      </nav>
+    </header>
+
+    <!-- Trigger & Transaction Feedback Banner -->
+    <div id="toast-banner" class="osrs-banner" hidden>
+      <span id="toast-msg"></span>
+      <button type="button" onclick="hideToast()">✕</button>
+    </div>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="app-view"></main>
+  </div>
+
+  <!-- Modal for Create & Edit Character -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
