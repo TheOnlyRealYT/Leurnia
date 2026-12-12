@@ -86,7 +86,7 @@ def get_user(user_id: int):
         raise HTTPException(404, "User not found")
     characters = query(
         """
-        SELECT c.character_id, c.name, c.race, c.level, c.image_url, w.name AS world
+        SELECT c.character_id, c.name, c.race, c.gender, c.level, c.image_url, w.name AS world
         FROM dbo.game_character c
         JOIN dbo.world w ON w.world_id = c.world_id
         WHERE c.user_id = ?
@@ -100,14 +100,14 @@ def get_user(user_id: int):
         FROM dbo.friendship f
         JOIN dbo.app_user u
           ON u.user_id = CASE WHEN f.user_id = ? THEN f.friend_id ELSE f.user_id END
-        WHERE (f.user_id = ? OR f.friend_id = ?) AND f.status = 'accepted'
-        ORDER BY u.username
+        WHERE (f.user_id = ? OR f.friend_id = ?)
+        ORDER BY f.status, u.username
         """,
         user_id,
         user_id,
         user_id,
     )
-    return {**users[0], "characters": characters, "friends": friends}
+    return {"user": users[0], "characters": characters, "friends": friends}
 
 
 @router.put("/users/{user_id}")

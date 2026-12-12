@@ -28,8 +28,17 @@ def list_npcs(
         """
         SELECT n.npc_id, n.name, n.location,
                (SELECT COUNT(*) FROM dbo.quest qu
-                WHERE qu.npc_id = n.npc_id) AS quests_offered
+                WHERE qu.npc_id = n.npc_id) AS quest_count,
+               top_rel.top_ally,
+               top_rel.top_relation
         FROM dbo.npc n
+        OUTER APPLY (
+            SELECT TOP 1 c.name AS top_ally, cn.relation_level AS top_relation
+            FROM dbo.character_npc cn
+            JOIN dbo.game_character c ON c.character_id = cn.character_id
+            WHERE cn.npc_id = n.npc_id
+            ORDER BY cn.relation_level DESC, c.name
+        ) top_rel
         """
         + where(clauses)
         + " ORDER BY n.name OFFSET ? ROWS FETCH NEXT ? ROWS ONLY",
@@ -56,9 +65,9 @@ def get_npc(npc_id: int):
         """,
         npc_id,
     )
-    closest = query(
+    relations = query(
         """
-        SELECT TOP 10 c.character_id, c.name, c.level, cn.relation_level
+        SELECT TOP 10 c.character_id, c.name AS character_name, cn.relation_level
         FROM dbo.character_npc cn
         JOIN dbo.game_character c ON c.character_id = cn.character_id
         WHERE cn.npc_id = ?
@@ -66,7 +75,7 @@ def get_npc(npc_id: int):
         """,
         npc_id,
     )
-    return {**npcs[0], "quests": quests, "closest_characters": closest}
+    return {"npc": npcs[0], "quests": quests, "relations": relations}
 
 
 @router.post("", status_code=201)

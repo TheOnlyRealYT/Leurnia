@@ -48,23 +48,25 @@ def get_world(world_id: int):
 
     enemies = query(
         """
-        SELECT enemy_id, name, type, level
-        FROM dbo.enemy
-        WHERE world_id = ?
-        ORDER BY level DESC, name
+        SELECT e.enemy_id, e.name, e.type, e.level,
+               (SELECT COUNT(*) FROM dbo.character_enemy_kill k
+                WHERE k.enemy_id = e.enemy_id) AS kill_count
+        FROM dbo.enemy e
+        WHERE e.world_id = ?
+        ORDER BY e.level DESC, e.name
         """,
         world_id,
     )
     characters = query(
         """
-        SELECT TOP 50 character_id, name, race, level, image_url
+        SELECT TOP 50 character_id, name, race, gender, level, image_url
         FROM dbo.game_character
         WHERE world_id = ?
         ORDER BY level DESC, name
         """,
         world_id,
     )
-    return {**worlds[0], "enemies": enemies, "characters": characters}
+    return {"world": worlds[0], "enemies": enemies, "characters": characters}
 
 
 @router.post("", status_code=201)

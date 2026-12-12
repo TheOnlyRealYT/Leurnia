@@ -446,6 +446,56 @@ tbody tr:hover { background: rgba(255, 152, 31, 0.12); }
 .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
 .form-group label { color: var(--osrs-orange); font-size: 0.88rem; font-weight: bold; text-shadow: 1px 1px 0 #000; }
 
+/* Auth Bar & Admin Panel Extensions (OSRS Stone Style) */
+.osrs-auth-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.osrs-user-chip {
+  background: #1a1612;
+  border: 2px solid;
+  border-color: var(--osrs-bevel-lo) var(--osrs-bevel-hi) var(--osrs-bevel-hi) var(--osrs-bevel-lo);
+  padding: 4px 10px;
+  font-size: 0.85rem;
+  color: var(--osrs-green);
+  text-shadow: 1px 1px 0 #000;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-json {
+  width: 100%;
+  min-height: 260px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+.admin-split {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.3fr);
+  gap: 16px;
+  align-items: start;
+}
+.admin-response-pre {
+  background: #120f0b;
+  border: 2px solid;
+  border-color: var(--osrs-bevel-lo) var(--osrs-bevel-hi) var(--osrs-bevel-hi) var(--osrs-bevel-lo);
+  padding: 12px;
+  color: var(--osrs-green);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.82rem;
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.modal-box { max-height: 90vh; overflow-y: auto; }
+
 @media (max-width: 820px) {
-  .worlds-layout { grid-template-columns: 1fr; }
+  .worlds-layout, .admin-split { grid-template-columns: 1fr; }
 }
