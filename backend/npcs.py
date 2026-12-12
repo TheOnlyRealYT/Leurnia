@@ -1,0 +1,63 @@
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Query
+
+from db import query, where
+
+router = APIRouter(prefix="/npcs", tags=["npcs"])
+
+
+@router.get("")
+def list_npcs(
+    q: Optional[str] = Query(None, description="Name or location search"),
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+):
+    clauses, params = [], []
+    if q:
+        clauses.append("(n.name LIKE ? OR n.location LIKE ?)")
+        params += [f"%{q}%", f"%{q}%"]
+
+    return query(
+        """
+        SELECT n.npc_id, n.name, n.location,
+               (SELECT COUNT(*) FROM dbo.quest qu
+                WHERE qu.npc_id = n.npc_id) AS quests_offered
+        FROM dbo.npc n
+        """
+        + where(clauses)
+        + " ORDER BY n.name OFFSET ? ROWS FETCH NEXT ? ROWS ONLY",
+        *params,
+        offset,
+        limit,
+    )
+
+
+@router.get("/{npc_id}")
+def get_npc(npc_id: int):
+    npcs = query(
+        "SELECT npc_id, name, location FROM dbo.npc WHERE npc_id = ?", npc_id
+    )
+    if not npcs:
+        raise HTTPException(404, "NPC not found")
+
+    quests = query(
+        """
+        SELECT quest_id, title, exp, level_req
+        FROM dbo.quest
+        WHERE npc_id = ?
+        ORDER BY level_req, title
+        """,
+        npc_id,
+    )
+    closest = query(
+        """
+        SELECT TOP 10 c.character_id, c.name, c.level, cn.relation_level
+        FROM dbo.character_npc cn
+        JOIN dbo.game_character c ON c.character_id = cn.character_id
+        WHERE cn.npc_id = ?
+        ORDER BY cn.relation_level DESC, c.name
+        """,
+        npc_id,
+    )
+    return {**npcs[0], "quests": quests, "closest_characters": closest}
